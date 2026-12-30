@@ -1,0 +1,141 @@
+{
+  "username": "sagarkumarpatel",
+  "displayName": "SAGAR",
+  "fullName": "Sagar Kumar Patel",
+  "role": "Full-Stack Developer building scalable systems & AI apps",
+  "location": "Coimbatore, India",
+  "avatar": "profile/avatar.png",
+  "about": [
+    {
+      "message": "built CampusOS placement platform (9 APIs, 17 DB models)",
+      "date": "2026",
+      "head": true
+    },
+    {
+      "message": "2nd place at Tech Expo, IIT Hyderabad & Top 416 Adobe Hack",
+      "date": "2026"
+    },
+    {
+      "message": "interned at Algo Tutor, built Livora rental marketplace",
+      "date": "May 2026"
+    },
+    {
+      "message": "reached LeetCode Knight (1928, Top 10%) & 2130+ DSA solved",
+      "date": "2026"
+    },
+    {
+      "message": "built ContentForge-AI, an 8-agent CrewAI content pipeline",
+      "date": "2025"
+    },
+    {
+      "message": "init: B.E. at Sri Eshwar College of Engineering",
+      "date": "2024"
+    }
+  ],
+  "stack": [
+    { "name": "C++", "icon": "siCplusplus" },
+    { "name": "Java", "icon": "java" },
+    { "name": "JavaScript", "icon": "siJavascript" },
+    { "name": "TypeScript", "icon": "siTypescript" },
+    { "name": "Python", "icon": "siPython" },
+    { "name": "React", "icon": "siReact" },
+    { "name": "Next.js", "icon": "siNextdotjs" },
+    { "name": "Node.js", "icon": "siNodedotjs" },
+    { "name": "Express.js", "icon": "siExpress" },
+    { "name": "PostgreSQL", "icon": "siPostgresql" },
+    { "name": "MongoDB", "icon": "siMongodb" },
+    { "name": "MySQL", "icon": "siMysql" },
+    { "name": "Prisma", "icon": "siPrisma" },
+    { "name": "GraphQL", "icon": "siGraphql" },
+    { "name": "Docker", "icon": "siDocker" },
+    { "name": "AWS", "icon": "aws" }
+  ],
+  "projects": [
+    {
+      "name": "CampusOS",
+      "url": "https://github.com/sagarkumarpatel/CampusOs",
+      "description": "Campus placement platform with 9 API modules, 17 DB models, RBAC, and automated tests.",
+      "language": "TypeScript",
+      "languageColor": "#3178C6",
+      "tags": ["Next.js", "Express.js", "PostgreSQL"]
+    },
+    {
+      "name": "RideAlert",
+      "url": "https://github.com/sagarkumarpatel/RideAlert",
+      "description": "On-device driver safety system detecting drowsiness and accidents with ML Kit and sensor fusion.",
+      "language": "Kotlin",
+      "languageColor": "#A97BFF",
+      "tags": ["ML Kit", "Socket.io", "Prisma"]
+    },
+    {
+      "name": "ContentForge-AI",
+      "url": "https://github.com/sagarkumarpatel/ContentForge-AI",
+      "description": "8-agent AI content pipeline with tiered LLM routing, web research, and real-time log streaming.",
+      "language": "Python",
+      "languageColor": "#3776AB",
+      "tags": ["FastAPI", "CrewAI", "Next.js"]
+    },
+    {
+      "name": "Livora",
+      "url": "https://github.com/sagarkumarpatel/Livora",
+      "description": "Rental marketplace with transaction-safe bookings, Razorpay payments, and multi-role JWT auth.",
+      "language": "JavaScript",
+      "languageColor": "#F7DF1E",
+      "tags": ["React", "Node.js", "MongoDB"]
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "handle": "@sagarkumarpatel",
+      "url": "https://github.com/sagarkumarpatel",
+      "icon": "siGithub"
+    },
+    {
+      "label": "LinkedIn",
+      "handle": "in/sagar-patel",
+      "url": "https://www.linkedin.com/in/sagar-patel-8aa0b8324/",
+      "icon": "linkedin"
+    },
+    {
+      "label": "LeetCode",
+      "handle": "@SagarPatel98212",
+      "url": "https://leetcode.com/u/SagarPatel98212/",
+      "icon": "siLeetcode"
+    },
+    {
+      "label": "Portfolio",
+      "handle": "sagar-patel-portfolio",
+      "url": "https://sagar-patel-portfolio.vercel.app/",
+      "icon": "globe"
+    }
+  ],
+  "theme": {
+    "light": {
+      "card": "#FBF6F2",
+      "surface": "#F3EAE3",
+      "border": "#E8D8CC",
+      "text": "#1C120D",
+      "muted": "#6E5B50",
+      "accent": "#FF6A13",
+      "accentText": "#C2410C",
+      "squares": ["#F0E4DC", "#FFD0B0", "#FF9A5C", "#FF6A13", "#C2410C"],
+      "avatarRamp": ["#F0E4DC", "#FFE3D0", "#FFC59E", "#FF9F63", "#FF6A13", "#E05206", "#A63408"],
+      "logoFg": "#1F2A33",
+      "logoFgSoft": "#35434F"
+    },
+    "dark": {
+      "card": "#120D0A",
+      "surface": "#1B1410",
+      "border": "#302119",
+      "text": "#FBF6F2",
+      "muted": "#A8958A",
+      "accent": "#FF7A2E",
+      "accentText": "#FF9352",
+      "squares": ["#211813", "#5C260B", "#A83E0A", "#FF6A13", "#FF9352"],
+      "avatarRamp": ["#211813", "#421C09", "#6B2B0C", "#A63F0B", "#D9540E", "#FF7A2E", "#FFA66B"],
+      "logoFg": "#E6E9EC",
+      "logoFgSoft": "#B5C0C8"
+    }
+  }
+}

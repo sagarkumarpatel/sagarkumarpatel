@@ -280,6 +280,15 @@ const PIXEL_FONT_5X7 = {
 // Avatar 40x40 Grid Builder (supports both NK. logo and real portraits)
 // ---------------------------------------------------------------------------
 
+async function buildAvatarPhotoDataUri(avatarPath) {
+  const buf = await sharp(avatarPath)
+    .rotate()
+    .resize(430, 430, { fit: 'cover', position: 'top', kernel: 'lanczos3' })
+    .jpeg({ quality: 92, chromaSubsampling: '4:4:4' })
+    .toBuffer();
+  return { photoDataUri: `data:image/jpeg;base64,${buf.toString('base64')}`, isLogo: false, isPhoto: true };
+}
+
 async function buildAvatarGrid(avatarPath) {
   const { data, info } = await sharp(avatarPath)
     .resize(40, 40, { fit: 'cover', position: 'attention', kernel: 'lanczos3' })
@@ -491,7 +500,7 @@ function allocateLanguageSquares(languages) {
 
 function svgShell({ width, height, title, palette, fontCss, extraCss, body }) {
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}">
   <title>${esc(title)}</title>
   <style>
     ${fontCss}
@@ -567,41 +576,98 @@ async function renderHeaderCard(config, avatarData, palette, mode) {
   const textForFont = `${nameUpper}${role}${location}`;
   const fontCss = await getSubsetFontCss(textForFont, [400, 700]);
 
-  // Left: 40x40 rounded square grid
   const avSize = 336;
   const avX = 48;
   const avY = 42;
-  const cell = avSize / 40; // 8.4
-  const sq = 6.9;
-  const off = (cell - sq) / 2;
+  const isPhoto = Boolean(avatarData.isPhoto && avatarData.photoDataUri);
 
-  const avatarRects = [];
-  for (let y = 0; y < 40; y++) {
-    for (let x = 0; x < 40; x++) {
-      const cellInfo = avatarData.grid[y][x];
-      let fill = palette.squares[0];
-      if (cellInfo.kind === 'accent') {
-        fill = palette.accent;
-      } else if (cellInfo.kind === 'logo') {
-        fill = palette.logoFg;
-      } else if (cellInfo.kind === 'logoSoft') {
-        fill = palette.logoFgSoft;
-      } else if (cellInfo.kind === 'ramp') {
-        fill = palette.avatarRamp[cellInfo.level];
+  let avatarSectionSvg = '';
+  let avatarAnimCss = '';
+
+  if (isPhoto) {
+    avatarSectionSvg = `
+      <defs>
+        <clipPath id="av-clip">
+          <rect x="${avX}" y="${avY}" width="${avSize}" height="${avSize}" rx="10"/>
+        </clipPath>
+      </defs>
+      <g>
+        <rect x="${avX - 10}" y="${avY - 10}" width="${avSize + 20}" height="${avSize + 20}" rx="12" fill="${palette.surface}" fill-opacity="0.45" stroke="${palette.border}" stroke-width="1"/>
+        <image class="av-photo anim-reset" href="${avatarData.photoDataUri}" xlink:href="${avatarData.photoDataUri}" x="${avX}" y="${avY}" width="${avSize}" height="${avSize}" preserveAspectRatio="xMidYMid slice" clip-path="url(#av-clip)"/>
+        <rect class="av-ring anim-reset" x="${avX}" y="${avY}" width="${avSize}" height="${avSize}" rx="10" fill="none" stroke="${palette.accent}" stroke-opacity="0.55" stroke-width="1.5"/>
+      </g>
+    `;
+    avatarAnimCss = `
+      .av-photo { opacity: 1; }
+      @keyframes avRingPulse {
+        0%, 100% { stroke-opacity: 0.45; }
+        50% { stroke-opacity: 0.9; }
       }
-      const rx = r(avX + x * cell + off);
-      const ry = r(avY + y * cell + off);
+      @media (prefers-reduced-motion: no-preference) {
+        .av-ring { animation: avRingPulse 4s ease-in-out infinite; }
+      }
+    `;
+  } else {
+    // Left: 40x40 rounded square grid
+    const cell = avSize / 40; // 8.4
+    const sq = 6.9;
+    const off = (cell - sq) / 2;
 
-      if (cellInfo.kind === 'bg') {
-        avatarRects.push(`<rect x="${rx}" y="${ry}" width="${sq}" height="${sq}" rx="1.6" fill="${fill}"/>`);
-      } else {
-        const wave = Math.min(15, Math.floor(((x + y) / 78) * 16));
-        const cls = cellInfo.kind === 'accent' ? `av-dot` : `av d${wave}`;
-        avatarRects.push(
-          `<rect class="${cls}" x="${rx}" y="${ry}" width="${sq}" height="${sq}" rx="1.6" fill="${fill}"/>`
-        );
+    const avatarRects = [];
+    for (let y = 0; y < 40; y++) {
+      for (let x = 0; x < 40; x++) {
+        const cellInfo = avatarData.grid[y][x];
+        let fill = palette.squares[0];
+        if (cellInfo.kind === 'accent') {
+          fill = palette.accent;
+        } else if (cellInfo.kind === 'logo') {
+          fill = palette.logoFg;
+        } else if (cellInfo.kind === 'logoSoft') {
+          fill = palette.logoFgSoft;
+        } else if (cellInfo.kind === 'ramp') {
+          fill = palette.avatarRamp[cellInfo.level];
+        }
+        const rx = r(avX + x * cell + off);
+        const ry = r(avY + y * cell + off);
+
+        if (cellInfo.kind === 'bg') {
+          avatarRects.push(`<rect x="${rx}" y="${ry}" width="${sq}" height="${sq}" rx="1.6" fill="${fill}"/>`);
+        } else {
+          const wave = Math.min(15, Math.floor(((x + y) / 78) * 16));
+          const cls = cellInfo.kind === 'accent' ? `av-dot` : `av d${wave}`;
+          avatarRects.push(
+            `<rect class="${cls}" x="${rx}" y="${ry}" width="${sq}" height="${sq}" rx="1.6" fill="${fill}"/>`
+          );
+        }
       }
     }
+    avatarSectionSvg = `
+      <g>
+        <rect x="${avX - 10}" y="${avY - 10}" width="${avSize + 20}" height="${avSize + 20}" rx="12" fill="${palette.surface}" fill-opacity="0.45" stroke="${palette.border}" stroke-width="1"/>
+        ${avatarRects.join('')}
+      </g>
+    `;
+    avatarAnimCss = `
+      .av, .av-dot { transform-box: fill-box; transform-origin: center; }
+      @keyframes avPop {
+        0%, 2% { opacity: 0.15; transform: scale(0.45); }
+        10%, 89% { opacity: 1; transform: scale(1); }
+        95%, 100% { opacity: 0.15; transform: scale(0.45); }
+      }
+      @keyframes dotPulse {
+        0%, 10% { opacity: 0.15; transform: scale(0.35); }
+        18%, 32% { opacity: 1; transform: scale(1.06); }
+        38%, 89% { opacity: 1; transform: scale(1); }
+        95%, 100% { opacity: 0.15; transform: scale(0.35); }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        ${Array.from({ length: 16 }, (_, i) => {
+          const d = r(i * 0.07);
+          return `.d${i} { animation: avPop ${LOOP_SECONDS}s cubic-bezier(0.22,1,0.36,1) ${d}s infinite both; }`;
+        }).join('\n')}
+        .av-dot { animation: dotPulse ${LOOP_SECONDS}s cubic-bezier(0.22,1,0.36,1) 0.5s infinite both; }
+      }
+    `;
   }
 
   // Right: 5x7 pixel font name on contribution grid
@@ -683,42 +749,23 @@ async function renderHeaderCard(config, avatarData, palette, mode) {
   }
 
   const extraCss = `
-    .av, .av-dot { transform-box: fill-box; transform-origin: center; }
     .role { font-weight: 700; font-size: 18px; fill: ${palette.text}; }
     .loc { font-weight: 400; font-size: 15px; fill: ${palette.muted}; }
-    @keyframes avPop {
-      0%, 2% { opacity: 0.15; transform: scale(0.45); }
-      10%, 89% { opacity: 1; transform: scale(1); }
-      95%, 100% { opacity: 0.15; transform: scale(0.45); }
-    }
-    @keyframes dotPulse {
-      0%, 10% { opacity: 0.15; transform: scale(0.35); }
-      18%, 32% { opacity: 1; transform: scale(1.06); }
-      38%, 89% { opacity: 1; transform: scale(1); }
-      95%, 100% { opacity: 0.15; transform: scale(0.35); }
-    }
+    ${avatarAnimCss}
     @keyframes fadeMeta {
       0%, 18% { opacity: 0; transform: translateY(8px); }
       26%, 89% { opacity: 1; transform: translateY(0); }
       95%, 100% { opacity: 0; transform: translateY(8px); }
     }
     @media (prefers-reduced-motion: no-preference) {
-      ${Array.from({ length: 16 }, (_, i) => {
-        const d = r(i * 0.07);
-        return `.d${i} { animation: avPop ${LOOP_SECONDS}s cubic-bezier(0.22,1,0.36,1) ${d}s infinite both; }`;
-      }).join('\n')}
-      .av-dot { animation: dotPulse ${LOOP_SECONDS}s cubic-bezier(0.22,1,0.36,1) 0.5s infinite both; }
       ${nameDelayCss}
       .meta { animation: fadeMeta ${LOOP_SECONDS}s ease-out infinite; }
     }
   `;
 
-  // Subtle decorative divider dot + subtle frame around avatar grid
+  // Subtle decorative divider dot + subtle frame around avatar
   const body = `
-    <g>
-      <rect x="${avX - 10}" y="${avY - 10}" width="${avSize + 20}" height="${avSize + 20}" rx="12" fill="${palette.surface}" fill-opacity="0.45" stroke="${palette.border}" stroke-width="1"/>
-      ${avatarRects.join('')}
-    </g>
+    ${avatarSectionSvg}
     <g>
       ${nameRects.join('')}
     </g>
@@ -1516,9 +1563,16 @@ async function loadData(username) {
 async function main() {
   const config = JSON.parse(await fs.readFile(CONFIG_PATH, 'utf8'));
   const data = await loadData(config.username);
-  const avatarData = await buildAvatarGrid(path.join(ROOT, config.avatar));
+  const avatarData =
+    config.avatarMode === 'photo'
+      ? await buildAvatarPhotoDataUri(path.join(ROOT, config.avatar))
+      : await buildAvatarGrid(path.join(ROOT, config.avatar));
 
-  console.log(`Avatar mode detected: ${avatarData.isLogo ? 'crisp logo' : 'portrait (7-shade ramp)'}`);
+  console.log(
+    `Avatar mode detected: ${
+      avatarData.isPhoto ? 'exact embedded photo' : avatarData.isLogo ? 'crisp logo' : 'portrait (7-shade ramp)'
+    }`
+  );
 
   await fs.mkdir(CARDS_DIR, { recursive: true });
 

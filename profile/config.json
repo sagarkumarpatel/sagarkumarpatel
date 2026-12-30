@@ -5,6 +5,7 @@
   "role": "Full-Stack Developer building scalable systems & AI apps",
   "location": "Coimbatore, India",
   "avatar": "profile/avatar.png",
+  "avatarMode": "photo",
   "about": [
     {
       "message": "built CampusOS placement platform (9 APIs, 17 DB models)",
